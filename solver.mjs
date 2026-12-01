@@ -8,6 +8,8 @@ import { VIEW_COUNT, view } from './sym.mjs';
 // Returns the shortest solution (move numbers) found over the first `views` views, each searched for at most
 // `nodes` nodes. A later view is only asked for a solution shorter than the best so far. Every candidate is
 // replayed on the cube before it is kept. Returns null when nothing of at most maxLength moves is found.
+export { solve };
+
 export function solveBest(cube, opts = {}) {
   const views = opts.views === undefined ? VIEW_COUNT : opts.views;
   const nodes = opts.nodes === undefined ? 2000000 : opts.nodes;
