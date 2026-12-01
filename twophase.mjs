@@ -293,6 +293,21 @@ export function initTables() {
   T.ready = true;
 }
 
+/** Builds the projected twist x flip distance table once (index twist * 2048 + flip), the E1 pruning table. */
+export function initTwistFlip() {
+  initTables();
+  if (T.twistFlip) return;
+  const all = Array.from({ length: 18 }, (_, m) => m);
+  T.twistFlip = pruningTable(N_TWIST * N_FLIP, all, (i, m) => {
+    const flip = i % N_FLIP;
+    const twist = (i / N_FLIP) | 0;
+    return T.twist[twist * 18 + m] * N_FLIP + T.flip[flip * 18 + m];
+  });
+}
+
+/** Test hooks: the tables, for cross-checking against brute force. */
+export const tablesForTest = () => T;
+
 // ---------------------------------------------------------------- the search
 
 /**
@@ -301,8 +316,9 @@ export function initTables() {
  * cubejs's solve does); otherwise it goes on for shorter ones until `nodes` are spent. {moves, nodes}; moves null when
  * none fits maxLength.
  */
-export function solve(cube, { maxLength = 22, nodes = Infinity, first = false } = {}) {
+export function solve(cube, { maxLength = 22, nodes = Infinity, first = false, twistFlip = false } = {}) {
   initTables();
+  if (twistFlip) initTwistFlip();
   const flip0 = COORD.flip.get(cube);
   const twist0 = COORD.twist.get(cube);
   const frtobr0 = COORD.FRtoBR.get(cube);
@@ -318,7 +334,9 @@ export function solve(cube, { maxLength = 22, nodes = Infinity, first = false } 
   let spent = 0;
   let stop = false;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
+  const dist1 = twistFlip
+    ? (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice], T.twistFlip[twist * N_FLIP + flip])
+    : (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 

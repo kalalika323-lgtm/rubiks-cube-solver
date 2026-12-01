@@ -18,7 +18,7 @@ export function solveBest(cube, opts = {}) {
   for (let v = 0; v < Math.min(views, VIEW_COUNT); v++) {
     if (bound < 0) break;
     const vw = view(cube, v);
-    const res = solve(vw.cube, { maxLength: bound, nodes: nodes });
+    const res = solve(vw.cube, { maxLength: bound, nodes: nodes, twistFlip: opts.twistFlip === true });
     if (res.moves === null) continue;
     const mine = vw.toBase(res.moves);
     if (!new Cube(cube).apply(mine).isSolved()) continue;

@@ -10,7 +10,7 @@ import { solveBest } from './solver.mjs';
 
 // Views searched per cube and search nodes per view: the whole run's work, fixed.
 const VIEWS = 12;
-const NODES_PER_VIEW = 800000;
+const NODES_PER_VIEW = 600000;
 const NL = String.fromCharCode(10);
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
@@ -18,7 +18,7 @@ const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 for (const id of readdirSync(I).sort()) {
   const cube = Cube.fromFacelets(readFileSync(join(I, id, 'cube.txt'), 'utf8').trim());
   if (cube === null) throw new Error(id + '/cube.txt names no cube');
-  const moves = cube.isSolved() ? [] : solveBest(cube, { views: VIEWS, nodes: NODES_PER_VIEW, maxLength: 22 });
+  const moves = cube.isSolved() ? [] : solveBest(cube, { views: VIEWS, nodes: NODES_PER_VIEW, maxLength: 22, twistFlip: true });
   mkdirSync(join(O, id), { recursive: true });
   writeFileSync(join(O, id, 'solution.txt'), (moves ?? []).map(moveName).join(' ') + NL);
 }
